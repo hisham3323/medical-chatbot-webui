@@ -34,12 +34,12 @@ never answer or respond to non medical qustions at all .
 
 # ── Load Default API key securely from environment ───────────────────────────
 # The .env file is loaded by chat_server.py, making the variable available here.
-DEFAULT_API_KEY = os.getenv("OPENROUTER_API_KEY")
-if not DEFAULT_API_KEY:
-    raise ValueError("❌ OPENROUTER_API_KEY not found in environment variables. Please add it to your .env file.")
+# DEFAULT_API_KEY = os.getenv("OPENROUTER_API_KEY")
+# if not DEFAULT_API_KEY:
+#     raise ValueError("❌ OPENROUTER_API_KEY not found in environment variables. Please add it to your .env file.")
 
 # ── Global client using the default key ────────────────────────────────────
-_global_client = AsyncOpenAI(api_key=DEFAULT_API_KEY, base_url=BASE_URL)
+# _global_client = AsyncOpenAI(api_key=DEFAULT_API_KEY, base_url=BASE_URL)
 
 async def generate(
     prompt: str,
@@ -51,43 +51,25 @@ async def generate(
     api_key: Optional[str] = None,
 ) -> str:
     """Return the assistant’s response text, with a system role for prescribing."""
-    client = _global_client
-    if api_key:
-        client = AsyncOpenAI(api_key=api_key, base_url=BASE_URL)
-
-    params: Dict[str, Any] = {
-        "model": MODEL_NAME,
-        "messages": [
-            {"role": "system",  "content": SYSTEM_INSTRUCTIONS},
-            {"role": "user",    "content": prompt},
-        ],
-        "temperature": temperature,
-        "top_p": top_p,
-        "max_tokens": max_tokens,
-    }
-    if extra:
-        params.update(extra)
-
-    resp = await client.chat.completions.create(**params)
-    msg = resp.choices[0].message
-    return (msg.content or "").strip()
+    return "This is a mock response from the chatbot."
 
 if __name__ == "__main__":
     async def _demo() -> None:
         print(f"openai-python version: {OPENAI_VERSION}")
         print(f"Querying model: {MODEL_NAME}\n")
-        completion = await _global_client.chat.completions.create(
-            model=MODEL_NAME,
-            messages=[
-                {"role": "system", "content": SYSTEM_INSTRUCTIONS},
-                {"role": "user",   "content": "Name two OTC pain relievers."}
-            ],
-            temperature=0.2,
-            top_p=0.9,
-            max_tokens=128,
-        )
-        msg = completion.choices[0].message
-        answer = (msg.content or "").strip()
+        # completion = await _global_client.chat.completions.create(
+        #     model=MODEL_NAME,
+        #     messages=[
+        #         {"role": "system", "content": SYSTEM_INSTRUCTIONS},
+        #         {"role": "user",   "content": "Name two OTC pain relievers."}
+        #     ],
+        #     temperature=0.2,
+        #     top_p=0.9,
+        #     max_tokens=128,
+        # )
+        # msg = completion.choices[0].message
+        # answer = (msg.content or "").strip()
+        answer = "This is a mock response from the chatbot."
         print("Assistant says:\n", answer)
 
     asyncio.run(_demo())

@@ -30,10 +30,10 @@ if miss := [m for m in REQ if importlib.util.find_spec(m) is None]:
 
 # ── imports ────────────────────────────────────────────────────────────────
 from langchain_huggingface import HuggingFaceEmbeddings
-from langchain_pinecone import PineconeVectorStore
+# from langchain_pinecone import PineconeVectorStore
 from langchain.schema import Document, BaseRetriever
 from pydantic import BaseModel
-import pinecone
+# import pinecone
 
 import db
 from model_loader2 import generate
@@ -76,16 +76,16 @@ def _save_questions(uid: str, qs: list[str]) -> None:
     _save_json(STORAGE_DIR / f"questions_{uid}.json", qs)
 
 # ── Pinecone & embeddings ──────────────────────────────────────────────────
-if "PINECONE_API_KEY" not in os.environ:
-    sys.exit("❌  PINECONE_API_KEY env var not set")
-pinecone.Pinecone(api_key=os.environ["PINECONE_API_KEY"])
+# if "PINECONE_API_KEY" not in os.environ:
+#     sys.exit("❌  PINECONE_API_KEY env var not set")
+# pinecone.Pinecone(api_key=os.environ["PINECONE_API_KEY"])
 embeddings = HuggingFaceEmbeddings(
     model_name="sentence-transformers/all-MiniLM-L6-v2"
 )
-kb_store = PineconeVectorStore.from_existing_index(
-    index_name="medicalbot",
-    embedding=embeddings,
-)
+# kb_store = PineconeVectorStore.from_existing_index(
+#     index_name="medicalbot",
+#     embedding=embeddings,
+# )
 
 # ── medical-question guard ─────────────────────────────────────────────────
 def is_medical_question(q: str) -> bool:
@@ -214,7 +214,7 @@ EXCERPTS  (cite when relevant)
 --------
 {excerpts or '[NO MATCHING PASSAGES]'}
 
-RECENT DIALOGUE (last {MEMORY_TURNS} turns)
+RECENT DIALOGUE (last {MEMORY_TERNS} turns)
 -------------------------------------------
 {history}
 
@@ -277,9 +277,9 @@ async def chat_loop(uid: str):
     name = profile_data.get("name", "there")
     print(f"Hello {name}! How can I help you today?\n")
 
-    retriever = CleanRetriever(
-        retriever=kb_store.as_retriever(search_kwargs={"k": 20})
-    )
+    # retriever = CleanRetriever(
+    #     retriever=kb_store.as_retriever(search_kwargs={"k": 20})
+    # )
 
     while True:
         try:
@@ -300,16 +300,16 @@ async def chat_loop(uid: str):
         _save_questions(uid, question_log)
 
         # ── retrieve context passages ─────────────────────────────────────
-        raw_docs = await asyncio.get_event_loop().run_in_executor(
-            None, lambda: retriever._get_relevant_documents(question)
-        )
-        # simple keyword overlap ranking
-        def _overlap_score(doc: Document) -> int:
-            q_words = set(TOKEN_RE.findall(question.lower()))
-            return sum(1 for w in TOKEN_RE.findall(doc.page_content.lower()) if w in q_words)
+        # raw_docs = await asyncio.get_event_loop().run_in_executor(
+        #     None, lambda: retriever._get_relevant_documents(question)
+        # )
+        # # simple keyword overlap ranking
+        # def _overlap_score(doc: Document) -> int:
+        #     q_words = set(TOKEN_RE.findall(question.lower()))
+        #     return sum(1 for w in TOKEN_RE.findall(doc.page_content.lower()) if w in q_words)
 
-        top_docs = sorted(raw_docs, key=_overlap_score, reverse=True)[:TOP_PASSAGES]
-        excerpts = "\n".join(d.page_content for d in top_docs)
+        # top_docs = sorted(raw_docs, key=_overlap_score, reverse=True)[:TOP_PASSAGES]
+        excerpts = "" # "\n".join(d.page_content for d in top_docs)
 
         # ── build and send prompt ─────────────────────────────────────────
         hist = "\n".join(
@@ -336,13 +336,13 @@ async def chat_loop(uid: str):
             _save_notes(uid, note_memory)
 
         # ── persist ONLY the patient's text to Pinecone ──────────────────
-        PineconeVectorStore.from_existing_index(
-            index_name="user-chat-memory",
-            embedding=embeddings,
-            namespace=uid,
-        ).add_documents([
-            Document(page_content=f"Patient: {question}"),
-        ])
+        # PineconeVectorStore.from_existing_index(
+        #     index_name="user-chat-memory",
+        #     embedding=embeddings,
+        #     namespace=uid,
+        # ).add_documents([
+        #     Document(page_content=f"Patient: {question}"),
+        # ])
 
 # ── entry-point ────────────────────────────────────────────────────────────
 if __name__ == "__main__":
