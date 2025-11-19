@@ -1,6 +1,6 @@
 # Medical AI Chatbot
 
-A web-based medical AI chatbot that provides diagnostic suggestions and prescription information, leveraging a RAG (Retrieval-Augmented Generation) architecture. This project features a Python FastAPI backend, a vanilla JavaScript frontend, and Supabase for user authentication and data persistence.
+A web-based medical AI chatbot that provides diagnostic suggestions and prescription information, leveraging a RAG (Retrieval-Augmented Generation) architecture. This project features a Python FastAPI backend, a React frontend, and Supabase for user authentication and data persistence.
 
 ---
 ## ✨ Features
@@ -9,7 +9,7 @@ A web-based medical AI chatbot that provides diagnostic suggestions and prescrip
 - **User Authentication:** Secure user signup and login system handled by Supabase Auth.
 - **Persistent Patient Profiles:** User medical data (age, conditions, etc.) is collected at signup and stored in a Supabase PostgreSQL database.
 - **RAG Architecture:** Integrates a Pinecone vector database as a knowledge base to provide contextually relevant information to the LLM.
-- **Web-Based UI:** A clean and simple chat interface built with HTML, CSS, and JavaScript.
+- **Web-Based UI:** A clean and modern chat interface built with React.
 
 ---
 ## 🛠️ Tech Stack
@@ -25,17 +25,25 @@ A web-based medical AI chatbot that provides diagnostic suggestions and prescrip
 - **Pydantic:** For data validation.
 
 ### Frontend
-- **HTML5**
-- **CSS3**
-- **Vanilla JavaScript**
+- **React**
 - **Supabase-js:** For client-side authentication.
+
+---
+## 🔐 Security
+
+This project manages API keys and other secrets using `.env` files. This is a common practice to avoid hardcoding sensitive information into the source code.
+
+- **Backend:** The backend uses a `.env` file in the `backend` directory to store API keys for Supabase, Pinecone, and OpenRouter.
+- **Frontend:** The frontend uses a `.env` file in the `frontend` directory to store the Supabase URL and anonymous key.
+
+**Important:** These `.env` files are included in the `.gitignore` file and should **never** be committed to version control.
 
 ---
 ## 🚀 Setup & Installation
 
 1.  **Clone the repository:**
     ```bash
-    git clone [https://github.com/hisham3323/medical-chatbot-webui.git](https://github.com/hisham3323/medical-chatbot-webui.git)
+    git clone https://github.com/hisham3323/medical-chatbot-webui.git
     cd medical-chatbot-webui
     ```
 
@@ -58,13 +66,30 @@ A web-based medical AI chatbot that provides diagnostic suggestions and prescrip
       ```
 
 3.  **Set up the frontend:**
-    - Open the `frontend/index.html` file.
-    - Replace the placeholder values for `supabaseUrl` and `supabaseAnonKey` with your credentials.
+    - Navigate to the `frontend` directory:
+      ```bash
+      cd frontend
+      ```
+    - Install dependencies:
+        ```bash
+        npm install
+        ```
+    - Create a `.env` file in the `frontend` folder and add your Supabase credentials. The variable names **must** be prefixed with `REACT_APP_`:
+        ```env
+        REACT_APP_SUPABASE_URL="YOUR_URL_HERE"
+        REACT_APP_SUPABASE_ANON_KEY="YOUR_PUBLIC_ANON_KEY_HERE"
+        ```
 
-4.  **Run the server:**
-    ```bash
-    cd backend
-    uvicorn chat_server:app --reload --host 0.0.0.0 --port 5000
-    ```
+4.  **Run the application:**
+    - **In one terminal**, run the backend server:
+      ```bash
+      cd backend
+      uvicorn chat_server:app --reload --host 0.0.0.0 --port 5000
+      ```
+    - **In another terminal**, run the frontend development server:
+        ```bash
+        cd frontend
+        npm start
+        ```
 
-5.  Open `frontend/index.html` in your web browser to use the application.
+5.  Open your web browser and navigate to `http://localhost:3000` to use the application.
